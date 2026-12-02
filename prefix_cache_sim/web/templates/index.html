@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前缀复用仿真与诊断看板</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>大模型推理 · 前缀缓存复用仿真与诊断</h1>
+  <div id="meta" class="meta"></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="overview">总览 · 改法对比</button>
+  <button class="tab" data-tab="callers">调用方命中率 · 损失归因</button>
+  <button class="tab" data-tab="segment">提示词分段复用</button>
+  <button class="tab" data-tab="timeseries">命中率随时间曲线</button>
+</nav>
+
+<main>
+  <!-- ===================== Overview ===================== -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="kpi-row" id="kpi-row"></div>
+    <h2>八种改法对比（同一份请求日志，仅改一个变量）</h2>
+    <div class="table-wrap">
+      <table id="scenario-table">
+        <thead><tr>
+          <th>场景</th><th>token 命中率</th><th>全命中请求占比</th>
+          <th>TTFT 均值(ms)</th><th>TTFT p95(ms)</th>
+          <th>排队 p95(ms)</th><th>GPU 负载 CV</th><th>缓存块/台</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="chart-grid">
+      <div class="card"><h3>命中率对比</h3><div id="chart-hit"></div></div>
+      <div class="card"><h3>TTFT 均值对比 (ms)</h3><div id="chart-ttft"></div></div>
+    </div>
+    <h2>损失归因（按 token 损失量）</h2>
+    <div class="card"><div id="chart-ledger"></div></div>
+    <h2>每台 GPU 缓存与负载</h2>
+    <div class="table-wrap">
+      <table id="gpu-table">
+        <thead><tr>
+          <th>GPU</th><th>请求数</th><th>利用率</th><th>全命中</th>
+          <th>部分命中</th><th>未命中</th><th>淘汰块</th><th>缓存块</th>
+        </tr></thead><tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== Callers ===================== -->
+  <section id="tab-callers" class="tab-panel">
+    <h2>各调用方命中率、检出缺陷与可回收损失</h2>
+    <p class="hint">“检出=埋点”列表示线报诊断结果与造数时埋入的缺陷逐个对上（F9 对照组无缺陷）。点击行查看改写建议。</p>
+    <div class="table-wrap">
+      <table id="caller-table">
+        <thead><tr>
+          <th>调用方</th><th>业务线</th><th>请求数</th><th>埋点缺陷</th>
+          <th>检出缺陷</th><th>检出=埋点</th><th>基线命中率</th>
+          <th>可回收(百分点)</th><th>改造后命中率</th>
+        </tr></thead><tbody></tbody>
+      </table>
+    </div>
+    <div id="caller-detail" class="card hidden"></div>
+  </section>
+
+  <!-- ===================== Segment ===================== -->
+  <section id="tab-segment" class="tab-panel">
+    <h2>提示词分段：哪一段能复用，哪一段不能</h2>
+    <label>调用方：
+      <select id="segment-select"></select>
+    </label>
+    <div id="segment-legend" class="legend"></div>
+    <div class="card"><div id="segment-bar"></div></div>
+    <div class="table-wrap">
+      <table id="segment-table">
+        <thead><tr>
+          <th>#</th><th>段类型</th><th>角色</th><th>关联缺陷</th>
+          <th>跨请求稳定</th><th>token 区间</th><th>内容预览</th>
+        </tr></thead><tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== Timeseries ===================== -->
+  <section id="tab-timeseries" class="tab-panel">
+    <h2>命中率与 TTFT 随时间曲线（30 分钟分桶，含早晚高峰）</h2>
+    <label>场景：
+      <select id="ts-select"></select>
+    </label>
+    <div class="card"><h3>token 命中率（左轴）与请求量（右轴）</h3>
+      <div id="chart-ts-hit"></div></div>
+    <div class="card"><h3>TTFT 均值 (ms)</h3>
+      <div id="chart-ts-ttft"></div></div>
+    <h2>分调用方命中率时间曲线</h2>
+    <label>调用方：<select id="ts-caller-select"></select></label>
+    <div class="card"><div id="chart-ts-caller"></div></div>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -16,3 +16,11 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# generated simulation artifacts (regenerate with `cli run`)
+/data/requests.jsonl
+/data/tokenizer.json
+/data/ground_truth.json
+/data/results/
+/data/pipeline_run.log
+*.jsonl

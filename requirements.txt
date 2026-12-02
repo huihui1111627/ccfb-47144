@@ -1,0 +1,6 @@
+# Runtime dependencies (all part of a typical scientific Python install).
+# The simulator itself uses only the standard library plus Flask for the UI;
+# numpy/pytest are used by tests and optional analysis.
+flask>=2.0
+pytest>=7.0
+numpy>=1.20
